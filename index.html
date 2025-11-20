@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lista Gamer</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at top, #1a0033, #000);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100vh;
+  }
+
+  .container {
+    width: 90%;
+    max-width: 600px;
+    background: rgba(20, 20, 20, 0.8);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px #5a00ff;
+    margin-top: 40px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #9d4dff;
+    text-shadow: 0 0 10px #5a00ff;
+  }
+
+  .input-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    background: #2a2a2a;
+    color: #fff;
+  }
+
+  button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #7b2bff;
+    color: #fff;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: #9d4dff;
+  }
+
+  .game-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1b1b1b;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 8px #5a00ff47;
+  }
+
+  .left-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .game-name {
+    font-size: 1.1em;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .edit {
+    background: #008cff;
+  }
+
+  .edit:hover {
+    background: #4bb3ff;
+  }
+
+  .delete {
+    background: #ff0037;
+  }
+
+  .delete:hover {
+    background: #ff537b;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>MUST GAMES 🎮</h1>
+
+    <div class="input-area">
+      <input id="gameInput" placeholder="Adicionar jogo..." />
+      <button onclick="addGame()">Adicionar</button>
+    </div>
+
+    <div id="gameList"></div>
+  </div>
+
+<script>
+  let games = JSON.parse(localStorage.getItem("gamesList")) || [];
+
+  function save() {
+    localStorage.setItem("gamesList", JSON.stringify(games));
+  }
+
+  function renderList() {
+    const list = document.getElementById("gameList");
+    list.innerHTML = "";
+
+    games.forEach((game, index) => {
+      const item = document.createElement("div");
+      item.className = "game-item";
+
+      item.innerHTML = `
+        <div class="left-area">
+          <input type="checkbox" ${game.played ? "checked" : ""} onchange="togglePlayed(${index})" />
+          <span class="game-name">${game.name}</span>
+        </div>
+        <div class="buttons">
+          <button class="edit" onclick="editGame(${index})">Editar</button>
+          <button class="delete" onclick="deleteGame(${index})">Excluir</button>
+        </div>
+      `;
+
+      list.appendChild(item);
+    });
+  }
+
+  function addGame() {
+    const input = document.getElementById("gameInput");
+    const name = input.value.trim();
+    if (!name) return;
+
+    games.push({ name, played: false });
+    input.value = "";
+    save();
+    renderList();
+
+  function exportList() {
+    const data = JSON.stringify(games, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "lista_gamer.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+  }
+  }
+
+  function deleteGame(index) {
+    games.splice(index, 1);
+    save();
+    renderList();
+  }
+
+  function editGame(index) {
+    const newName = prompt("Editar nome do jogo:", games[index].name);
+    if (newName !== null && newName.trim() !== "") {
+      games[index].name = newName.trim();
+      save();
+      renderList();
+    }
+  }
+
+  function togglePlayed(index) {
+    games[index].played = !games[index].played;
+    save();
+    renderList();
+  }
+
+  renderList();
+</script>
+</body>
+</html>
